@@ -1,0 +1,29 @@
+# Zonaktiva Upload — Apache config
+# Serve manifest and service worker with correct MIME types
+
+AddType application/manifest+json .json
+AddType application/javascript .js
+
+# Service Worker must be served from root scope
+<Files "sw.js">
+  Header set Service-Worker-Allowed "/"
+  Header set Cache-Control "no-cache"
+</Files>
+
+# Rewrite all paths to index.html for SPA
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.*)$ /index.html [QSA,L]
+</IfModule>
+
+# Security headers
+Header set X-Content-Type-Options "nosniff"
+Header set X-Frame-Options "SAMEORIGIN"
+
+# Cache static assets
+<FilesMatch "\.(css|js|png|jpg|jpeg|svg|ico|woff2)$">
+  Header set Cache-Control "public, max-age=604800"
+</FilesMatch>

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#E8722A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Zonaktiva Upload">
+  <title>Zonaktiva Upload</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/public/images/logo.png">
+  <style>
+    /* ── Reset ─────────────────────────────────────────── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Variables ──────────────────────────────────────── */
+    :root {
+      --orange:      #E8722A;
+      --orange-d:    #D4651E;
+      --teal:        #1A7A6E;
+      --teal-d:      #146059;
+      --dark:        #1C1C1E;
+      --mid:         #6C6C70;
+      --light:       #F2F2F7;
+      --border:      #E5E5EA;
+      --white:       #FFFFFF;
+      --green:       #34C759;
+      --r-lg:        14px;
+      --r-md:        10px;
+    }
+
+    /* ── Base ───────────────────────────────────────────── */
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--white);
+      color: var(--dark);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── App wrapper ─────────────────────────────────────── */
+    #app {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ── Screens ─────────────────────────────────────────── */
+    .screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100dvh;
+      min-height: 100vh;
+      padding: 0 20px 48px;
+    }
+    .screen.active {
+      display: flex;
+      animation: fadeUp .2s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0);   }
+    }
+
+    /* ── Header: pantalla 1 ──────────────────────────────── */
+    .hdr-main {
+      padding: 52px 0 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
+    }
+
+    .app-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--orange);
+      letter-spacing: -.3px;
+    }
+
+    .app-sub {
+      font-size: 16px;
+      color: var(--mid);
+    }
+
+    /* ── Header: pantallas 2–3 ───────────────────────────── */
+    .hdr-sub {
+      padding: 20px 0 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .hdr-sub h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-top: 12px;
+    }
+
+    /* ── Botón volver ────────────────────────────────────── */
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--orange);
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .btn-back:active { opacity: .6; }
+
+    /* ── Fila tipo + ruta ────────────────────────────────── */
+    .route-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+    .tag-kayak { background: var(--teal);   }
+    .tag-barco { background: var(--orange); }
+
+    .route-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    /* ── Main ────────────────────────────────────────────── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Apilado de botones ──────────────────────────────── */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── Botón primario grande (min 64px) ────────────────── */
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 68px;
+      width: 100%;
+      border: none;
+      border-radius: var(--r-lg);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--white);
+      cursor: pointer;
+      padding: 14px 20px;
+      transition: transform .12s, filter .12s;
+    }
+    .btn-primary:active {
+      transform: scale(.97);
+      filter: brightness(.88);
+    }
+
+    .bg-teal   { background: var(--teal);   }
+    .bg-orange { background: var(--orange); }
+
+    /* ── Botón secundario (min 56px) ─────────────────────── */
+    .btn-sec {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+      width: 100%;
+      border-radius: var(--r-md);
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 12px 20px;
+      transition: transform .12s, background .12s;
+    }
+    .btn-sec:active { transform: scale(.97); }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--dark);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:active { background: var(--light); }
+
+    /* ── Botones de ruta ─────────────────────────────────── */
+    .btn-route {
+      display: flex;
+      align-items: center;
+      text-align: left;
+      min-height: 64px;
+      width: 100%;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-left-width: 4px;
+      border-left-color: var(--mid);
+      border-radius: var(--r-md);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--dark);
+      cursor: pointer;
+      padding: 14px 16px;
+      transition: background .1s;
+    }
+    .btn-route:active { background: var(--light); }
+    .routes-kayak .btn-route { border-left-color: var(--teal);   }
+    .routes-barco .btn-route { border-left-color: var(--orange); }
+
+    /* ── Botón ghost ─────────────────────────────────────── */
+    .btn-ghost {
+      background: none;
+      border: none;
+      color: var(--orange);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .btn-ghost:active { opacity: .6; }
+
+    /* ── Sección: bloque con gap ─────────────────────────── */
+    .sec {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── Previsualización ────────────────────────────────── */
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .count-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--mid);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .thumb {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--light);
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-del {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.6);
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Barra de progreso ───────────────────────────────── */
+    .progress-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 64px 0;
+    }
+
+    .progress-label {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--dark);
+      text-align: center;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--light);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--orange);
+      border-radius: 5px;
+      width: 0%;
+      transition: width .35s ease;
+    }
+
+    .progress-nums {
+      font-size: 14px;
+      color: var(--mid);
+      font-weight: 500;
+    }
+
+    /* ── Éxito ───────────────────────────────────────────── */
+    .success-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      padding: 52px 0 32px;
+    }
+
+    .check-icon {
+      width: 72px;
+      height: 72px;
+    }
+
+    .success-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    .success-detail {
+      font-size: 14px;
+      color: var(--mid);
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .success-shell .stack {
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    /* ── Barra offline ───────────────────────────────────── */
+    #offline-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1C1C1E;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      padding: 14px 20px;
+      z-index: 50;
+    }
+
+    /* ── Safe areas (iPhone) ─────────────────────────────── */
+    @supports (padding: max(0px)) {
+      .screen {
+        padding-left:   max(20px, env(safe-area-inset-left));
+        padding-right:  max(20px, env(safe-area-inset-right));
+        padding-bottom: max(48px, env(safe-area-inset-bottom));
+      }
+      #offline-bar {
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== PANTALLA 1: Tipo ===== -->
+  <div id="s-type" class="screen active">
+    <header class="hdr-main">
+      <img id="logo" src="/public/images/logo.png" alt="Zonaktiva" class="logo">
+      <h1 class="app-title">Zonaktiva Upload</h1>
+      <p class="app-sub">Selecciona el tipo de excursión</p>
+    </header>
+    <main>
+      <div class="stack">
+        <button id="btn-kayak" class="btn-primary bg-teal">KAYAK</button>
+        <button id="btn-barco" class="btn-primary bg-orange">BARCO</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== PANTALLA 2: Ruta ===== -->
+  <div id="s-route" class="screen">
+    <header class="hdr-sub">
+      <button id="back-to-type" class="btn-back">&#8592; Atrás</button>
+      <h2 id="route-heading">Selecciona la ruta</h2>
+    </header>
+    <main>
+      <div id="route-list" class="stack"></div>
+    </main>
+  </div>
+
+  <!-- ===== PANTALLA 3: Subida ===== -->
+  <div id="s-upload" class="screen">
+    <header class="hdr-sub">
+      <button id="back-to-route" class="btn-back">&#8592; Atrás</button>
+      <div class="route-row">
+        <span id="up-tag"   class="tag"></span>
+        <span id="up-route" class="route-name"></span>
+      </div>
+    </header>
+    <main>
+
+      <!-- Inputs de archivo (siempre ocultos) -->
+      <input type="file" id="inp-camera"  accept="image/*" capture="environment">
+      <input type="file" id="inp-gallery" accept="image/*" multiple>
+      <input type="file" id="inp-more"    accept="image/*" multiple>
+
+      <!-- Sección A: seleccionar fotos -->
+      <div id="sec-a" class="sec">
+        <button id="btn-camera"  class="btn-primary bg-orange">ABRIR CÁMARA</button>
+        <button id="btn-gallery" class="btn-sec btn-outline">Elegir de galería</button>
+      </div>
+
+      <!-- Sección B: previsualización -->
+      <div id="sec-b" class="sec" style="display:none">
+        <div class="preview-bar">
+          <span id="count-lbl" class="count-label"></span>
+          <button id="btn-more" class="btn-ghost">+ Añadir más</button>
+        </div>
+        <div id="photo-grid" class="photo-grid"></div>
+        <button id="btn-upload" class="btn-primary bg-orange" style="margin-top:4px">
+          SUBIR FOTOS
+        </button>
+      </div>
+
+      <!-- Sección C: progreso -->
+      <div id="sec-c" class="sec" style="display:none">
+        <div class="progress-shell">
+          <p  id="prog-txt"  class="progress-label">Preparando...</p>
+          <div class="progress-track">
+            <div id="prog-fill" class="progress-fill"></div>
+          </div>
+          <p id="prog-nums" class="progress-nums">0 / 0</p>
+        </div>
+      </div>
+
+      <!-- Sección D: éxito -->
+      <div id="sec-d" class="sec" style="display:none">
+        <div class="success-shell">
+          <svg class="check-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#34C759"/>
+            <polyline
+              points="17,33 27,44 47,20"
+              fill="none"
+              stroke="#fff"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+          </svg>
+          <h2 class="success-title">Fotos subidas</h2>
+          <p id="success-msg" class="success-detail"></p>
+          <div class="stack">
+            <button id="btn-subir-mas" class="btn-primary bg-orange">SUBIR MÁS FOTOS</button>
+            <button id="btn-nueva"     class="btn-sec btn-outline">Nueva excursión</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Sin conexión -->
+  <div id="offline-bar" role="status" aria-live="polite">
+    Sin conexión — conecta a internet para subir fotos
+  </div>
+
+</div><!-- #app -->
+
+<script>
+'use strict';
+
+/* ── Config ──────────────────────────────────────────────── */
+const CLOUD   = 'diwp9r7zb';
+const PRESET  = 'kayak-watermark';
+const API     = 'https://api.cloudinary.com/v1_1/' + CLOUD + '/image/upload';
+
+const ROUTES = {
+  kayak: [
+    'Las Negras',
+    'La Fabriquilla – Arrecife de las Sirenas',
+    'Agua Amarga',
+    'Los Escullos'
+  ],
+  barco: [
+    'La Isleta del Moro',
+    'Las Negras',
+    'La Fabriquilla'
+  ]
+};
+
+/* ── State ───────────────────────────────────────────────── */
+const S = { type: null, route: null, files: [] };
+
+/* ── DOM shortcuts ───────────────────────────────────────── */
+const el  = id => document.getElementById(id);
+const vis = (id, show) => { el(id).style.display = show ? 'flex' : 'none'; };
+
+/* ── Navegación ──────────────────────────────────────────── */
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  el(screenId).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ── Pantalla 1: tipo ────────────────────────────────────── */
+el('btn-kayak').addEventListener('click', () => pickType('kayak'));
+el('btn-barco').addEventListener('click', () => pickType('barco'));
+
+function pickType(type) {
+  S.type = type; S.route = null; S.files = [];
+
+  el('route-heading').textContent =
+    type === 'kayak' ? 'Ruta de Kayak' : 'Ruta de Barco';
+
+  const list = el('route-list');
+  list.className = 'stack routes-' + type;
+  list.innerHTML = '';
+
+  ROUTES[type].forEach(route => {
+    const btn = document.createElement('button');
+    btn.className   = 'btn-route';
+    btn.textContent = route;
+    btn.addEventListener('click', () => pickRoute(route));
+    list.appendChild(btn);
+  });
+
+  goTo('s-route');
+}
+
+/* ── Pantalla 2: ruta ────────────────────────────────────── */
+el('back-to-type').addEventListener('click', () => goTo('s-type'));
+
+function pickRoute(route) {
+  S.route = route; S.files = [];
+
+  const tag = el('up-tag');
+  tag.textContent = S.type === 'kayak' ? 'Kayak' : 'Barco';
+  tag.className   = 'tag tag-' + S.type;
+  el('up-route').textContent = route;
+
+  resetUpload();
+  goTo('s-upload');
+}
+
+/* ── Pantalla 3: subida ──────────────────────────────────── */
+el('back-to-route').addEventListener('click', () => goTo('s-route'));
+
+/* Inputs de archivo ocultos */
+['inp-camera', 'inp-gallery', 'inp-more'].forEach(id => {
+  el(id).style.display = 'none';
+  el(id).addEventListener('change', e => addFiles(e.target.files));
+});
+
+el('btn-camera').addEventListener('click',  () => trigger('inp-camera'));
+el('btn-gallery').addEventListener('click', () => trigger('inp-gallery'));
+el('btn-more').addEventListener('click',    () => trigger('inp-more'));
+el('btn-upload').addEventListener('click',  startUpload);
+el('btn-subir-mas').addEventListener('click', () => { S.files = []; resetUpload(); });
+el('btn-nueva').addEventListener('click',     () => {
+  S.type = null; S.route = null; S.files = [];
+  goTo('s-type');
+});
+
+/* Logo: ocultar si no existe */
+el('logo').addEventListener('error', function() { this.style.display = 'none'; });
+
+function trigger(inputId) {
+  el(inputId).value = '';
+  el(inputId).click();
+}
+
+/* ── Archivos ─────────────────────────────────────────────── */
+function addFiles(list) {
+  const imgs = Array.from(list).filter(f => f.type.startsWith('image/'));
+  if (!imgs.length) return;
+  S.files = S.files.concat(imgs);
+  renderGrid();
+}
+
+function removeFile(i) {
+  S.files.splice(i, 1);
+  if (S.files.length === 0) { resetUpload(); return; }
+  renderGrid();
+}
+
+function renderGrid() {
+  vis('sec-a', false);
+  vis('sec-b', true);
+
+  const n = S.files.length;
+  el('count-lbl').textContent =
+    n + ' foto' + (n !== 1 ? 's' : '') +
+    ' seleccionada' + (n !== 1 ? 's' : '');
+
+  const grid = el('photo-grid');
+  grid.innerHTML = '';
+
+  S.files.forEach((f, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'thumb';
+
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(f);
+    img.alt = 'Foto ' + (i + 1);
+
+    const del = document.createElement('button');
+    del.className = 'thumb-del';
+    del.textContent = '✕';
+    del.setAttribute('aria-label', 'Eliminar foto ' + (i + 1));
+    del.addEventListener('click', () => removeFile(i));
+
+    wrap.appendChild(img);
+    wrap.appendChild(del);
+    grid.appendChild(wrap);
+  });
+}
+
+/* ── Carpeta Cloudinary ──────────────────────────────────── */
+function buildFolder() {
+  const d  = new Date();
+  const yy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+
+  const slug = S.route
+    .replace(/[–—]/g, '-')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-zA-Z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+
+  const base = S.type === 'kayak' ? 'Kayak-' + yy : 'Barco-' + yy;
+  return base + '/' + yy + '-' + mm + '-' + dd + '-' + slug;
+}
+
+/* ── Subida ───────────────────────────────────────────────── */
+async function startUpload() {
+  if (!S.files.length) return;
+
+  const folder = buildFolder();
+  const total  = S.files.length;
+  let done = 0, errs = 0;
+
+  vis('sec-b', false);
+  vis('sec-c', true);
+  setProgress(0, total, 'Preparando subida...');
+
+  for (let i = 0; i < S.files.length; i++) {
+    setProgress(i, total, 'Subiendo foto ' + (i + 1) + ' de ' + total + '...');
+    try {
+      await uploadOne(S.files[i], folder);
+      done++;
+    } catch (_) {
+      errs++;
+    }
+    setProgress(i + 1, total, 'Subiendo foto ' + (i + 1) + ' de ' + total + '...');
+  }
+
+  vis('sec-c', false);
+  vis('sec-d', true);
+
+  el('success-msg').textContent = errs === 0
+    ? done + ' foto' + (done !== 1 ? 's' : '') + ' subida' +
+      (done !== 1 ? 's' : '') + ' correctamente\n' + folder
+    : done + ' subidas · ' + errs + ' con error\n' + folder;
+}
+
+function uploadOne(file, folder) {
+  return new Promise(function(resolve, reject) {
+    var fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', PRESET);
+    fd.append('folder', folder);
+
+    var x = new XMLHttpRequest();
+    x.open('POST', API);
+    x.timeout = 60000;
+
+    x.onload = function() {
+      if (x.status >= 200 && x.status < 300) {
+        try { resolve(JSON.parse(x.responseText)); } catch(_) { resolve({}); }
+      } else {
+        var msg = 'HTTP ' + x.status;
+        try { msg = JSON.parse(x.responseText).error.message || msg; } catch(_) {}
+        reject(new Error(msg));
+      }
+    };
+    x.onerror   = function() { reject(new Error('Error de red')); };
+    x.ontimeout = function() { reject(new Error('Tiempo agotado')); };
+    x.send(fd);
+  });
+}
+
+function setProgress(done, total, text) {
+  el('prog-txt').textContent  = text;
+  el('prog-fill').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+  el('prog-nums').textContent = done + ' / ' + total;
+}
+
+/* ── Reset pantalla de subida ────────────────────────────── */
+function resetUpload() {
+  ['inp-camera', 'inp-gallery', 'inp-more'].forEach(id => { el(id).value = ''; });
+  el('photo-grid').innerHTML = '';
+  vis('sec-a', true);
+  vis('sec-b', false);
+  vis('sec-c', false);
+  vis('sec-d', false);
+  setProgress(0, 0, '');
+}
+
+/* ── Conexión ─────────────────────────────────────────────── */
+function syncNet() {
+  el('offline-bar').style.display = navigator.onLine ? 'none' : 'block';
+}
+window.addEventListener('online',  syncNet);
+window.addEventListener('offline', syncNet);
+syncNet();
+
+/* ── Service Worker ───────────────────────────────────────── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/sw.js')
+      .catch(function(e) { console.warn('SW:', e); });
+  });
+}
+</script>
+</body>
+</html>

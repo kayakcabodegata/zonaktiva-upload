@@ -1,0 +1,6 @@
+Coloca aquí el archivo logo.png con el lagarto de Zonaktiva.
+Tamaño recomendado: 512×512 px (PNG con fondo transparente).
+Este archivo se usa como:
+  - Logo en la app (pantalla de inicio)
+  - Icono PWA (icono de la app en el móvil)
+  - Apple touch icon
